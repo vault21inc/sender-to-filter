@@ -60,6 +60,78 @@ test("manager create, preview, back and cancel are read-only until explicit save
   assert.match(p.el("groups").textContent, /Up to date/u); assert.equal(p.el("editor").hidden, true);
 });
 
+test("manager creates a brand-new filter in an empty account and only saves after preview", async () => {
+  const h = setup(), account = h.accounts.get("a");
+  account.list.filters = []; account.disk = h.host.snapshotList(account.list);
+  const definition = h.host.exportRule(h.rule("Created from scratch")).definition;
+  h.host.edit = (selected, previous, mappings, windowId) => {
+    assert.equal(selected.id, "a"); assert.equal(previous, null);
+    assert.deepEqual(plain(mappings), {}); assert.equal(windowId, null);
+    return { canceled: false, definition, referenceMappings: {} };
+  };
+  const p = await page(h); await p.fire("new");
+  assert.equal(p.button("source", "Use this filter").disabled, true);
+  assert.equal(p.button("source", "Create new filter…").disabled, false);
+  await p.fire(p.button("source", "Create new filter…"));
+  assert.equal(p.el("source").hidden, true); assert.equal(p.el("form").hidden, false);
+  assert.equal(p.el("name").value, definition.name); assert.equal(p.el("name").focused, true);
+  const second = descendants(p.el("members").children[1]).find(e => e.type === "checkbox");
+  second.checked = true; await p.fire(second, "change");
+  assert.deepEqual(h.writes, []); assert.equal(h.storageWrites.length, 0);
+  await p.fire("form", "submit");
+  const preview = p.calls.find(c => c.action === "preview").payload;
+  assert.ok(preview.members.every(m => !m.selector));
+  assert.match(p.el("previewContent").textContent, /Create a copy/u);
+  assert.deepEqual(h.writes, []); assert.equal(h.storageWrites.length, 0);
+  await p.fire("save");
+  assert.deepEqual(h.writes, ["a", "b"]);
+  assert.deepEqual(account.disk.filters.map(f => f.name), [definition.name]);
+  assert.deepEqual(h.accounts.get("b").disk.filters.map(f => f.name), ["Other", definition.name]);
+  assert.deepEqual(h.accounts.get("c").disk.filters.map(f => f.name), ["Other"]);
+  assert.match(p.el("groups").textContent, /Up to date/u);
+});
+
+test("canceling new-filter creation retains the account and existing selection without writes", async () => {
+  const h = setup(); h.host.edit = () => ({ canceled: true });
+  const p = await page(h); await p.fire("new");
+  const selects = descendants(p.el("source")).filter(e => e.tagName === "select");
+  selects[0].value = "b"; await p.fire(selects[0], "change");
+  const selected = selects[1].value, create = p.button("source", "Create new filter…");
+  await p.fire(create);
+  assert.equal(p.el("source").hidden, false); assert.equal(p.el("form").hidden, true);
+  assert.equal(selects[0].value, "b"); assert.equal(selects[1].value, selected); assert.equal(create.focused, true);
+  assert.deepEqual(h.writes, []); assert.equal(h.storageWrites.length, 0);
+  await p.fire(p.button("source", "Use this filter"));
+  assert.equal(p.el("name").value, "Other");
+  await p.fire("cancel"); assert.deepEqual(h.writes, []); assert.equal(h.storageWrites.length, 0);
+});
+
+test("existing-filter list excludes shared copies and preserves source identity across account changes", async () => {
+  const h = setup(); await h.seed(); h.writes.length = 0;
+  const b = h.accounts.get("b"); b.list.filters.shift(); b.disk = h.host.snapshotList(b.list);
+  const c = h.accounts.get("c"); c.blocked = "unsupported-account";
+  const p = await page(h); await p.fire("new");
+  const [account, list] = descendants(p.el("source")).filter(e => e.tagName === "select");
+  assert.ok(list.size > 1, "multiple rows use an inline listbox rather than an OS popup");
+  assert.deepEqual(list.options.map(o => [o.value, o.textContent, o.disabled]), [["1", "Other", false]]);
+  assert.equal(list.value, "1"); assert.equal(p.button("source", "Use this filter").disabled, false);
+  account.value = "b"; await p.fire(account, "change");
+  assert.equal(list.options.length, 0); assert.equal(list.value, ""); assert.equal(list.disabled, true);
+  assert.equal(p.button("source", "Use this filter").disabled, true);
+  assert.equal(p.button("source", "Create new filter…").disabled, false);
+  const empty = descendants(p.el("source")).find(e => e.tagName === "p" && e.textContent.startsWith("No available, unlinked filters"));
+  assert.equal(empty.hidden, false);
+  account.value = "c"; await p.fire(account, "change");
+  assert.equal(list.disabled, true); assert.equal(p.button("source", "Use this filter").disabled, true);
+  assert.equal(p.button("source", "Create new filter…").disabled, true);
+  account.value = "a"; await p.fire(account, "change");
+  assert.equal(list.value, "1"); assert.equal(empty.hidden, true);
+  await p.fire(p.button("source", "Use this filter"));
+  assert.equal(p.el("name").value, "Other");
+  assert.equal(p.calls.find(c => c.action === "source").payload.selector.index, 1);
+  assert.deepEqual(h.writes, []);
+});
+
 test("manager native-edit cancellation preserves the group; unlink requires preview and save", async () => {
   const h = setup(); await h.seed(); h.writes.length = 0;
   h.host.edit = () => ({ canceled: true });

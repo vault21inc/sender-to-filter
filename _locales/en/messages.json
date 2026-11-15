@@ -276,10 +276,10 @@
     "message": "Periodic runs"
   },
   "sharedEmptyTitle": {
-    "message": "Choose a filter to share"
+    "message": "Create or choose a filter to share"
   },
   "sharedEmptyHelp": {
-    "message": "Start with an existing filter, select the accounts that should use it, and choose a destination for each account."
+    "message": "Create a new filter or start with an existing one, select the accounts that should use it, and choose a destination for each account."
   },
   "sharedMemberCount": {
     "message": "Linked to $1 accounts"
@@ -323,14 +323,26 @@
   "sharedUnlinkGroup": {
     "message": "Stop sharing the group\u2026"
   },
-  "sharedAlreadyLinked": {
-    "message": "already marked as shared"
-  },
   "sharedSourceAccount": {
     "message": "Source account"
   },
   "sharedSourceFilter": {
     "message": "Existing filter"
+  },
+  "sharedCreateFilter": {
+    "message": "Create new filter\u2026"
+  },
+  "sharedCreateHelp": {
+    "message": "Set conditions and actions in Thunderbird\u2019s filter editor, then choose the accounts to share with. The filter is saved after you review the preview and save here."
+  },
+  "sharedUseExisting": {
+    "message": "Or use an existing filter"
+  },
+  "sharedNoSourceFilters": {
+    "message": "No available, unlinked filters in this account. You can create a new filter or choose another account."
+  },
+  "sharedNewDraftReady": {
+    "message": "New filter draft ready. Choose accounts and destinations, then preview and save."
   },
   "sharedLoadSource": {
     "message": "Use this filter"

@@ -3,6 +3,18 @@ const assert = require("node:assert/strict");
 const { setup, plain } = require("./shared-helpers.cjs");
 const { experiment, filter } = require("./helpers.cjs");
 
+test("new draft rechecks account eligibility and open editors before opening the native dialog", async () => {
+  const h = setup(); let calls = 0;
+  h.host.edit = () => { calls++; return { canceled: true }; };
+  assert.deepEqual(plain(await h.native.createRuleDraft("a", null)), { canceled: true });
+  h.accounts.get("a").window = true;
+  await assert.rejects(h.native.createRuleDraft("a", null), error => error.code === "editor-open");
+  h.accounts.get("b").blocked = "unsupported-account";
+  await assert.rejects(h.native.createRuleDraft("b", null), error => error.code === "unsupported-account");
+  await assert.rejects(h.native.createRuleDraft("missing", null), error => error.code === "account-unavailable");
+  assert.equal(calls, 1); assert.deepEqual(h.writes, []); assert.equal(h.storageWrites.length, 0);
+});
+
 test("native adapter preview is read-only and blocks all targets when a known dependency fails", async () => {
   const h = setup(), request = await h.request();
   h.accounts.get("b").dependencyFailure = true;

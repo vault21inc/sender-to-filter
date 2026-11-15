@@ -1061,6 +1061,28 @@
         ]
       },
       {
+        "name": "createRuleDraft",
+        "type": "function",
+        "async": true,
+        "parameters": [
+          {
+            "name": "accountId",
+            "type": "string"
+          },
+          {
+            "name": "windowId",
+            "choices": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "editRuleDraft",
         "type": "function",
         "async": true,

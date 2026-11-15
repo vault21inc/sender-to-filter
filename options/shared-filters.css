@@ -26,6 +26,9 @@ input, select, textarea { padding: 8px 10px; border: 1px solid var(--border); bo
 textarea { width: 100%; resize: vertical; }
 .check { flex-direction: row; align-items: center; gap: 9px; font-weight: 600; }
 .check input { accent-color: var(--accent); }
+.source-existing { border-top: 1px solid var(--border); margin-top: 22px; padding-top: 6px; }
+.source-filter-list { width: 100%; padding: 4px; overflow-y: auto; overscroll-behavior: contain; }
+.source-filter-list option { padding: 8px 10px; white-space: normal; overflow-wrap: anywhere; border-radius: 3px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 20px; }
 .badge { display: inline-block; font-size: 12px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 16px; color: var(--muted); }
 .rule { border-left: 3px solid var(--accent); padding: 1px 16px; margin: 16px 0; }

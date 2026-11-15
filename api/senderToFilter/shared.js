@@ -275,6 +275,10 @@
       const o = await inspect(accountId);
       return host.edit(o.a, M.validateDefinition(definition), clone(mappings), windowId);
     }
-    return { inspectAccounts, readRule, inspectReplicas, prepareSharedChange: prepare, applyReplica, appendRule, editRuleDraft };
+    async function createRuleDraft(accountId, windowId) {
+      const o = await inspect(accountId);
+      return host.edit(o.a, null, {}, windowId);
+    }
+    return { inspectAccounts, readRule, inspectReplicas, prepareSharedChange: prepare, applyReplica, appendRule, editRuleDraft, createRuleDraft };
   };
 })(this);

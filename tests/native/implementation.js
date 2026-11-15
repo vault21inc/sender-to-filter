@@ -258,9 +258,16 @@
               setTimeout(() => {
                 draftDriver.opened = true;
                 try {
-                  win.document.getElementById("filterName").value += " edited";
-                  if (mode === "accept") win.document.querySelector("dialog").acceptDialog();
-                  else if (mode === "cancel") win.document.querySelector("dialog").cancelDialog();
+                  const creating = mode.startsWith("new-"), action = mode.replace(/^new-/u, "");
+                  if (creating) {
+                    if (win.gFilter || win.gFilterList.filterCount || win.gFilterList.defaultFile) throw new Error("new editor must start with an empty detached list");
+                    win.document.getElementById("filterName").value = "New shared draft";
+                    win.gSearchBooleanRadiogroup.value = "matchAll";
+                    win.booleanChanged({ target: win.gSearchBooleanRadiogroup.selectedItem });
+                    win.document.querySelector(".ruleaction").setAttribute("value", "markasread");
+                  } else win.document.getElementById("filterName").value += " edited";
+                  if (action === "accept") win.document.querySelector("dialog").acceptDialog();
+                  else if (action === "cancel") win.document.querySelector("dialog").cancelDialog();
                   else win.close();
                 } catch (error) { draftDriver.error = String(error); win.close(); }
                 ExtensionSupport.unregisterWindowListener(id);

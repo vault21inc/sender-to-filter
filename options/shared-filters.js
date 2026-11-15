@@ -118,22 +118,46 @@
     if (group) fillForm(); else {
       const source = $("source"); source.replaceChildren();
       const account = node("select"), filter = node("select");
-      for (const a of catalog.accounts) { const opt = option(a.accountId, a.name + (a.reason ? ` — ${errorText(a.reason)}` : "")); opt.disabled = Boolean(a.reason); account.append(opt); }
-      account.value = catalog.accounts.find(a => !a.reason)?.accountId || "";
-      function filters() { filter.replaceChildren(); for (const f of catalog.accounts.find(a => a.accountId === account.value)?.filters || []) {
-        const opt = option(String(f.index), f.name + (f.marker ? ` — ${text("sharedAlreadyLinked")}` : f.reason ? ` — ${errorText(f.reason)}` : ""));
-        opt.disabled = Boolean(f.reason || f.marker); filter.append(opt);
-      } filter.value = [...filter.options].find(o => !o.disabled)?.value || ""; }
-      account.addEventListener("change", filters); filters();
-      source.append(label("sharedSourceAccount", account), label("sharedSourceFilter", filter), button("sharedLoadSource", async () => {
+      // A listbox stays in the document flow; native popup menus can open
+      // upwards over the account field on macOS.
+      filter.size = 6; filter.className = "source-filter-list";
+      const showForm = () => { $("source").hidden = true; $("form").hidden = false; fillForm(); $("name").focus(); };
+      const create = button("sharedCreateFilter", async () => {
+        const accountId = account.value;
+        if (!catalog.accounts.some(a => a.accountId === accountId && !a.reason)) throw new Error(text("sharedChooseReference"));
+        const created = await request("createDraft", { accountId });
+        if (created.canceled) { create.focus(); return; }
+        draft = { resolve: false, definition: created.definition,
+          members: [{ accountId, folderMappings: created.referenceMappings }], sourceId: accountId };
+        showForm(); status(text("sharedNewDraftReady"));
+      });
+      create.className = "primary";
+      const use = button("sharedLoadSource", async () => {
         const f = catalog.accounts.find(a => a.accountId === account.value)?.filters.find(f => String(f.index) === filter.value);
         if (!f || f.reason || f.marker) throw new Error(text("sharedChooseSource"));
         const selector = { kind: "explicit", index: f.index, name: f.name, fingerprint: f.fingerprint };
         const read = await request("source", { accountId: account.value, selector });
         draft = { resolve: false, definition: read.definition,
           members: [{ accountId: account.value, selector, folderMappings: read.mappings }], sourceId: account.value };
-        $("source").hidden = true; $("form").hidden = false; fillForm();
-      }));
+        showForm();
+      });
+      const empty = node("p", text("sharedNoSourceFilters"), "hint");
+      const updateSelection = () => { use.disabled = ![...filter.options].some(o => o.value === filter.value && !o.disabled); };
+      for (const a of catalog.accounts) { const opt = option(a.accountId, a.name + (a.reason ? ` — ${errorText(a.reason)}` : "")); opt.disabled = Boolean(a.reason); account.append(opt); }
+      account.value = catalog.accounts.find(a => !a.reason)?.accountId || "";
+      function filters() { filter.replaceChildren(); for (const f of catalog.accounts.find(a => a.accountId === account.value)?.filters || []) {
+        if (f.marker) continue;
+        const opt = option(String(f.index), f.name + (f.reason ? ` — ${errorText(f.reason)}` : ""));
+        opt.disabled = Boolean(f.reason); filter.append(opt);
+      } filter.value = [...filter.options].find(o => !o.disabled)?.value || "";
+        filter.disabled = ![...filter.options].some(o => !o.disabled); empty.hidden = !filter.disabled;
+        create.disabled = !catalog.accounts.some(a => a.accountId === account.value && !a.reason); updateSelection(); }
+      account.addEventListener("change", filters); filters();
+      filter.addEventListener("change", updateSelection);
+      const createBar = node("div", undefined, "toolbar"); createBar.append(create);
+      const existing = node("div", undefined, "source-existing");
+      existing.append(node("h3", text("sharedUseExisting")), label("sharedSourceFilter", filter), empty, use);
+      source.append(label("sharedSourceAccount", account), createBar, node("p", text("sharedCreateHelp"), "hint"), existing);
     }
     $("editorTitle").tabIndex = -1; $("editorTitle").focus();
   }

@@ -84,6 +84,21 @@
       const source = await api.readRule(fixture[0].accountId, selector);
       const slot = source.definition.actions.find(a => a.slotId).slotId;
       for (const mode of ["cancel", "close", "accept"]) {
+        await browser.nativeTest.armSharedDraft(`new-${mode}`);
+        const created = await api.createRuleDraft(fixture[0].accountId, null);
+        check(`production new native editor ${mode} obeys draft contract`, mode === "accept"
+          ? !created.canceled && created.definition.name === "New shared draft" && created.definition.logic === "all" &&
+            created.definition.enabled && created.definition.actions[0].type === "MarkRead"
+          : created.canceled, created);
+        check(`production new native editor ${mode} leaves account filters unchanged`, same(await api.inspectAccounts(), catalog));
+        if (!created.canceled) {
+          const preview = await api.prepareSharedChange({ previous: null, kind: "create", reviewed: false,
+            definition: created.definition, members: fixture.map(f => ({ accountId: f.accountId, folderMappings: created.referenceMappings })) });
+          check("production new native draft previews creation across accounts without adopting an existing filter", preview.ok &&
+            preview.group.operation.targets.every(t => t.mode === "create" && !t.before), preview);
+        }
+      }
+      for (const mode of ["cancel", "close", "accept"]) {
         await browser.nativeTest.armSharedDraft(mode);
         const edited = await api.editRuleDraft(fixture[0].accountId, source.definition, source.mappings, null);
         check(`production detached native editor ${mode} obeys draft contract`, mode === "accept"

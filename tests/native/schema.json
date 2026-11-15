@@ -93,7 +93,10 @@
             "enum": [
               "accept",
               "cancel",
-              "close"
+              "close",
+              "new-accept",
+              "new-cancel",
+              "new-close"
             ]
           }
         ]

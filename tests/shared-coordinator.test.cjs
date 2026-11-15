@@ -107,4 +107,9 @@ test("corrupt storage is preserved and untrusted runtime senders cannot read or 
     assert.equal(await c.dispatch(request, sender, url, "self"), undefined);
   const response = await c.dispatch(request, { id: "self", url }, url, "self");
   assert.equal(response.data.blocked, "unknown-schema-version");
+  let opened = false; h.host.edit = () => { opened = true; return { canceled: true }; };
+  const create = { channel: "stf-shared", action: "createDraft", payload: { accountId: "a" } };
+  assert.equal(await c.dispatch(create, { id: "other", url }, url, "self"), undefined);
+  assert.deepEqual(plain(await c.dispatch(create, { id: "self", url }, url, "self")), { ok: false, error: "unknown-schema-version" });
+  assert.equal(opened, false); assert.equal(h.storageWrites.length, 0);
 });

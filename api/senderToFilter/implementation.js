@@ -305,6 +305,7 @@
           applyReplica: async (group, memberId) => sharedCall("applyReplica", group, memberId),
           appendRule: async (group, conditions) => sharedCall("appendRule", group, conditions),
           editRuleDraft: async (accountId, definition, mappings, windowId) => sharedCall("editRuleDraft", accountId, definition, mappings, windowId),
+          createRuleDraft: async (accountId, windowId) => sharedCall("createRuleDraft", accountId, windowId),
           enableFilterTags: async () => {
             if (this.filterTags) return;
             const controls = new FilterTagControls(context.extension);

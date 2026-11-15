@@ -227,13 +227,18 @@
       return { definition: M.validateDefinition({ ...definition, ...conditionText(snapshot(built.filter)) }), added, existing };
     }
     function edit(a, definition, mappings, windowId) {
-      const built = build(a, definition, mappings);
+      const built = definition ? build(a, definition, mappings) : { list: MailServices.filters.getTempFilterList(a.root) };
+      built.list.defaultFile = null;
       const win = windowId === null ? Services.wm.getMostRecentWindow("mail:3pane") : context.extension.windowManager.get(windowId)?.window;
       if (!win || win.closed) fail("window-unavailable");
-      const args = { filterList: built.list, filter: built.filter };
+      const args = { filterList: built.list, ...(definition ? { filter: built.filter } : {}) };
       win.openDialog("chrome://messenger/content/FilterEditor.xhtml", "", "chrome,modal,titlebar,centerscreen,resizable", args);
       if (!args.refresh || !args.newFilter) return { canceled: true };
       const exported = exportRule(snapshot(args.newFilter));
+      if (!definition) {
+        build(a, exported.definition, exported.mappings);
+        return { canceled: false, definition: exported.definition, referenceMappings: exported.mappings, mappingReviewRequired: true };
+      }
       const reconciled = M.reconcileFolderSlots(definition, mappings, M.materializeDefinition(exported.definition, exported.mappings),
         exported.definition.actions.filter(action => action.slotId).map(action => action.slotId));
       return { canceled: false, ...reconciled };
