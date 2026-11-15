@@ -1,5 +1,42 @@
 # Validation
 
+## Thunderbird 160 compatibility — November 15, 2026
+
+The manifest's maximum version is now `160.*`. On the installed Thunderbird 160.0 for macOS, the full native suite passed **172 checks** across a seed process and a separate restart of the same disposable offline profile. Both processes exited successfully without a timeout, using an updater-free temporary application copy. Coverage includes production Experiment loading, sender edits, native tag dialogs, shared-rule persistence and recovery, native Message Filters controls, the Spaces Toolbar shortcut and both all-Inboxes actions using synthetic accounts and messages. Evidence: `test-results/shared-native160-check.json` and `.log`.
+
+Production syntax and JSON checks, **131 Node checks**, **8 Python runner checks**, and the actual-XPI inventory/source-hash check pass. The rebuilt package remains version **1.2.0**, with maximum version `160.*`. The installed application and normal Thunderbird profile were not changed. Connected IMAP processing, Windows/Linux behavior, and production-XPI installation/lifecycle remain unverified.
+
+## Thunderbird 159 compatibility — October 29, 2026
+
+The manifest's maximum version is now `159.*`. On the installed Thunderbird 159.0 for macOS, the full native suite passed **172 checks** across a seed process and a separate restart of the same disposable offline profile. Both processes exited successfully without a timeout, using an updater-free temporary application copy. Coverage includes production Experiment loading, sender edits, native tag dialogs, shared-rule persistence and recovery, native Message Filters controls, the Spaces Toolbar shortcut and both all-Inboxes actions using synthetic accounts and messages. Evidence: `test-results/shared-native159-check.json` and `.log`.
+
+Production syntax and JSON checks, **131 Node checks**, **8 Python runner checks**, and the actual-XPI inventory/source-hash check pass. The rebuilt package remains version **1.2.0**, with maximum version `159.*`. The installed application and normal Thunderbird profile were not changed. Connected IMAP processing, Windows/Linux behavior, and production-XPI installation/lifecycle remain unverified.
+
+## Thunderbird 158 compatibility — October 19, 2026
+
+The manifest's maximum version is now `158.*`. On the installed Thunderbird 158.0 for macOS, the full native suite passed **172 checks** across a seed process and a separate restart of the same disposable offline profile. Both processes exited successfully without a timeout, using an updater-free temporary application copy. The add-on loaded its production Experiment schema and namespace. Coverage includes sender edits, native tag dialogs, shared-rule persistence and recovery, native Message Filters controls, the Spaces Toolbar shortcut and both all-Inboxes actions using synthetic accounts and messages. Evidence: `test-results/shared-native158-check.json` and `.log`.
+
+Production syntax and JSON checks, **131 Node checks**, **8 Python runner checks**, and the actual-XPI inventory/source-hash check pass. The rebuilt package remains version **1.2.0**, with maximum version `158.*`. The installed application and normal Thunderbird profile were not changed. Connected IMAP processing, Windows/Linux behavior, and production-XPI installation/lifecycle remain unverified.
+
+## Thunderbird 157 compatibility — October 4, 2026
+
+The manifest's maximum version is now `157.*`. On the installed Thunderbird 157.0.1 for macOS, the full native suite passed **172 checks** across a seed process and a separate restart of the same disposable offline profile. Both processes exited successfully without a timeout; the add-on loaded its production Experiment schema and namespace. The suite exercised sender edits, native tag dialogs, shared-rule persistence and recovery, native Message Filters controls, and both all-Inboxes actions using synthetic accounts and messages. Evidence: `test-results/shared-native157-check.json` and `.log`.
+
+Production syntax and JSON checks, **131 Node checks**, **8 Python runner checks**, and the actual-XPI inventory/source-hash check pass. The package is still version **1.2.0**. The installed package in a normal profile was not replaced; connected IMAP processing, Windows/Linux behavior, and production-XPI installation/lifecycle remain unverified.
+
+## New shared-filter creation and source picker — September 20, 2026
+
+The shared-filter manager now opens Thunderbird’s native editor to create a new draft, including when the source account has no filters. Accepting the dialog returns to the account/destination form; only the manager’s preview and Save write account filters. Existing source filters use a six-row inline listbox with scrolling, keeping the list in the page flow instead of opening a popup over preceding fields.
+
+- **131 Node checks** and **8 Python runner checks** pass. New coverage includes creation from an empty account, creating copies without adopting existing filters, cancellation preserving source selection, excluding already-shared filters, preserving the original source index after exclusion, the all-shared empty state, account eligibility and open-editor checks, and blocked shared state refusing creation.
+- **172 native checks** pass on **Thunderbird 156.0 on macOS**, including seed and restart processes. The production `createRuleDraft` API/schema opens an empty detached native list; cancel, window close and acceptance leave the inspected account filters unchanged. An accepted rule previews new copies across IMAP/POP accounts. Evidence: `test-results/new-shared-filter156-check.json` and `.log`.
+- Production syntax/JSON, whitespace and actual-XPI inventory/source-hash checks pass. The rebuilt package remains version **1.2.0**.
+- The browser connector’s automatic approval review blocked the local visual preview because it flagged possible exposure of copied repository files. The new picker’s visual layout and keyboard interaction have not been verified in a browser. Earlier browser checks below cover earlier layouts.
+
+These checks use synthetic offline fixtures and a disposable application/profile. The normal Thunderbird profile was not modified or updated, and the new creation flow has not been exercised on ESR 140/153 or Windows/Linux.
+
+The source-picker follow-up excludes already-shared copies instead of displaying disabled rows that can show a focus outline without changing the selection. The focused manager suite, syntax/JSON checks and actual-XPI package check were rerun; the native suite was not repeated for this UI-only refinement.
+
 ## Mark All Read toolbar action — September 18, 2026
 
 The current 1.2.0 package adds **Mark All Read** beside **Run Filters**. It marks each independent IMAP/POP account's Inbox read using Thunderbird's native folder operation, including accounts with no filters. Both actions share the operation queue and disable each other across mail tabs/windows.
