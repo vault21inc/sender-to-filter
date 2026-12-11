@@ -4,7 +4,7 @@
   const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
   const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
   Cu.importGlobalProperties(["IOUtils", "PathUtils"]);
-  let folder, list, originalFile, msgWindow;
+  let folder, list, originalFile;
 
   async function waitFor(predicate, label) {
     const deadline = Date.now() + 5000;
@@ -328,8 +328,7 @@
             MailServices.accounts.createLocalMailAccount();
           }
           folder = MailServices.accounts.localFoldersServer.rootFolder;
-          msgWindow = Cc["@mozilla.org/messenger/msgwindow;1"].createInstance(Ci.nsIMsgWindow);
-          list = folder.getEditableFilterList(msgWindow);
+          list = folder.getEditableFilterList();
           for (const [name, kind] of [["Main", "or"], ["Single", "single"], ["Disabled", "disabled"],
             ["AND", "and"], ["ALL", "all"]]) {
             const filter = list.createFilter(name);
@@ -365,7 +364,7 @@
         async inspect() {
           await assertDisposable();
           const live = list.getFilterNamed("Main");
-          const reloaded = MailServices.filters.OpenFilterList(originalFile, folder, msgWindow).getFilterNamed("Main");
+          const reloaded = MailServices.filters.OpenFilterList(originalFile, folder, null).getFilterNamed("Main");
           const summarize = filter => ({
             enabled: filter.enabled, filterType: filter.filterType, actionCount: filter.actionCount,
             terms: filter.searchTerms.map(term => ({ op: term.op, value: term.value.str, and: term.booleanAnd })),

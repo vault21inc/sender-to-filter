@@ -257,7 +257,10 @@
         return new Promise((resolve, reject) => {
           control.abort = () => { try { win.getInterface(Ci.nsIWebNavigation).stop(Ci.nsIWebNavigation.STOP_ALL); } catch {} };
           try {
-            MailServices.filters.applyFiltersToFolders(list, [folder], win.gFilterListMsgWindow, {
+            // Thunderbird 162 takes a user-initiated flag in the former
+            // message-window argument.
+            const runContext = Cc["@mozilla.org/messenger/msgwindow;1"] ? win.gFilterListMsgWindow : true;
+            MailServices.filters.applyFiltersToFolders(list, [folder], runContext, {
               onStopOperation(status) {
                 control.abort = null;
                 if ((status & 0x80000000) === 0) resolve();

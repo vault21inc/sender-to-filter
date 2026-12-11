@@ -226,8 +226,11 @@
         return nativeFolder;
       };
       const getList = folder => {
-        const msgWindow = Cc["@mozilla.org/messenger/msgwindow;1"].createInstance(Ci.nsIMsgWindow);
-        return resolveFolder(folder).getEditableFilterList(msgWindow);
+        const windowFactory = Cc["@mozilla.org/messenger/msgwindow;1"];
+        const nativeFolder = resolveFolder(folder);
+        return windowFactory
+          ? nativeFolder.getEditableFilterList(windowFactory.createInstance(Ci.nsIMsgWindow))
+          : nativeFolder.getEditableFilterList();
       };
       const getWindow = windowId => {
         const win = context.extension.windowManager.get(windowId)?.window;

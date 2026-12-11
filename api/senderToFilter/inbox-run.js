@@ -91,11 +91,12 @@
         const list = MailServices.filters.getTempFilterList(job.folder);
         list.loggingEnabled = job.list.loggingEnabled; list.logStream = job.list.logStream;
         job.filters.forEach((filter, i) => list.insertFilterAt(i, filter));
-        // A dedicated message window avoids borrowing the selected tab's folder
-        // or interrupting unrelated Get Messages operations when stopping.
-        const msgWindow = Cc["@mozilla.org/messenger/msgwindow;1"].createInstance(Ci.nsIMsgWindow);
+        // Thunderbird 162 replaced the dedicated message window with an
+        // explicit user-initiated flag for manual filter runs.
+        const windowFactory = Cc["@mozilla.org/messenger/msgwindow;1"];
+        const runContext = windowFactory ? windowFactory.createInstance(Ci.nsIMsgWindow) : true;
         return new Promise((resolve, reject) => {
-          MailServices.filters.applyFiltersToFolders(list, [job.folder], msgWindow, {
+          MailServices.filters.applyFiltersToFolders(list, [job.folder], runContext, {
             onStopOperation(status) {
               if ((status & 0x80000000) === 0) resolve();
               else reject(new Error("filtering-failed"));
@@ -116,11 +117,15 @@
       },
       apply(job) {
         try {
-          const msgWindow = Cc["@mozilla.org/messenger/msgwindow;1"].createInstance(Ci.nsIMsgWindow);
           // Use Thunderbird's folder operation, independent of the selected tab
           // and of whether the account has filters. IMAP synchronization is
           // managed by Thunderbird, just as with its native Mark Folder Read.
-          job.folder.markAllMessagesRead(msgWindow);
+          const windowFactory = Cc["@mozilla.org/messenger/msgwindow;1"];
+          if (windowFactory) {
+            job.folder.markAllMessagesRead(windowFactory.createInstance(Ci.nsIMsgWindow));
+          } else {
+            job.folder.markAllMessagesRead();
+          }
         } catch { fail("mark-read-failed"); }
       },
     };
