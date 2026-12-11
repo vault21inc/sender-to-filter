@@ -20,19 +20,19 @@ Sharing is local to one Thunderbird profile. Inbox-wide actions cover independen
 
 ## Install
 
-1. Download/build `sender-to-filter-1.2.0.xpi`.
+1. Download or build `sender-to-filter-1.2.1.xpi`.
 2. In Thunderbird, open Add-ons and Themes, then the gear menu → Install Add-on From File.
 3. Select the XPI and accept the installation permission.
 
-If an older 1.2.0 copy is disabled after Thunderbird updates to 160, install the rebuilt XPI from this checkout over that copy, then enable the add-on in Add-ons and Themes if Thunderbird leaves it disabled.
+If you already installed a build with the Thunderbird 162 manifest change, install the rebuilt XPI over the existing add-on to update the filter and Inbox actions.
 
 For development, use Debug Add-ons → Load Temporary Add-on and select `manifest.json`. Reload the temporary add-on after changes. Thunderbird's Error Console shows startup and menu errors.
 
 The add-on uses an Experiment API because Thunderbird's public extension APIs do not expose message filters or controls inside the native filter editor. Thunderbird consequently requests **full, unrestricted access to Thunderbird and your computer**. The implementation uses Thunderbird's services for filter, tag and message operations; it uses no external service and has no telemetry. Disabling/uninstalling the add-on removes its controls and leaves saved filter changes, created tags and processed messages in place.
 
-The current package is **1.2.0**. See the [changelog](CHANGELOG.md) for the feature history.
+The current package is **1.2.1**. See the [changelog](CHANGELOG.md) for the feature history.
 
-The manifest allows Thunderbird **140 through 160**. The latest complete native run passed **172 checks on Thunderbird 160.0/macOS**, alongside **131 Node checks** and **8 test-runner checks**. Earlier core shared-filter suites passed on ESR 140 and ESR 153; the newest native-list, manual-run and Inbox toolbar controls have been exercised on 156, 157, 158, 159 and 160. Production-XPI installation/lifecycle, connected IMAP message processing and Windows/Linux qualification remain open. See [validation results and remaining qualification](VALIDATION.md) for the exact coverage; the manifest range is not a claim that every feature/platform combination has been tested.
+The manifest allows Thunderbird **140 through 162**. The latest complete native run passed **172 checks on Thunderbird 162.0 for macOS**, alongside **131 Node checks** and **8 test-runner checks**. Earlier core shared-filter suites passed on ESR 140 and ESR 153. Native filter list, manual-run and Inbox toolbar controls have been exercised on releases 156 through 162. See [validation results and remaining qualification](VALIDATION.md) for platform and feature coverage.
 
 ## Add senders to a filter
 
@@ -127,7 +127,7 @@ npm test
 npm run build
 ```
 
-Checks use Node.js 20+; packaging uses Bash, `jq`, and `zip`. The build includes only runtime files and writes `dist/sender-to-filter-1.2.0.xpi`. Unit tests, native-test Experiments, documentation, and the planning document are excluded.
+Checks use Node.js 20+, Bash, `jq`, and `zip`. The build writes `dist/sender-to-filter-1.2.1.xpi` with the runtime files.
 
 `dist/` contains installable `.xpi` packages. `test-results/` holds local native-test JSON reports, diagnostic logs and screenshots referenced by `VALIDATION.md`. Both directories are generated and ignored by Git.
 

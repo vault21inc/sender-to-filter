@@ -1,7 +1,12 @@
 # Changelog
 
+## 1.2.1 (unreleased)
+
+- Restore sender edits, manual filter runs and Inbox actions on Thunderbird 162 after its native message-window API was removed.
+
 ## 1.2.0 (unreleased)
 
+- Support Thunderbird 161. Verified with 172 native checks on Thunderbird 161.0 for macOS in a disposable offline profile, including a restart.
 - Extend the Thunderbird compatibility ceiling to 160 after 172 native checks pass on 160.0/macOS in an isolated offline profile, including a restart.
 - Extend the Thunderbird compatibility ceiling to 159 after 172 native checks pass on 159.0/macOS in an isolated offline profile, including a restart.
 - Extend the Thunderbird compatibility ceiling to 158 after 172 native checks pass on 158.0/macOS in an isolated offline profile, including a restart.

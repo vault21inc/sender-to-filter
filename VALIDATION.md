@@ -1,5 +1,21 @@
 # Validation
 
+## Thunderbird 162 compatibility — December 11, 2026
+
+The manifest-only 1.2.1 build loaded in Thunderbird 162.0, but the native suite stopped when creating a message window for its sender-filter fixture. The same removed component was used by the add-on's sender filtering and Inbox actions. Thunderbird also changed the native filter service to accept a user-initiated flag in place of the message window. The updated 1.2.1 build uses Thunderbird 162's API for sender edits, manual filter runs and marking Inboxes read, with the legacy call signatures retained for earlier Thunderbird versions.
+
+All **172 native checks** passed on Thunderbird 162.0 for macOS, including the seed run and a separate restart of the same disposable offline profile. Production syntax and JSON checks, **131 Node checks**, **8 Python runner checks**, and the production XPI inventory and source-hash check also passed. Native results are in `test-results/shared-native162-check.json`. Connected IMAP processing and Windows/Linux remain unverified for this build.
+
+In a second disposable offline profile, Thunderbird's Add-on Manager installed the rebuilt 1.2.1 XPI over the previous 1.2.1 build. The installed XPI matched the rebuilt file byte for byte and remained active after restart. The check called Thunderbird's local-file installation API directly. Results are in `test-results/production-xpi162-check.json`.
+
+## Thunderbird 161 compatibility — November 28, 2026
+
+The manifest allows Thunderbird `161.*`. All **172 native checks** passed on Thunderbird 161.0 for macOS, including the seed run and a separate restart of the same disposable offline profile. Both processes exited successfully. The suite exercised sender edits, native tag dialogs, shared-rule persistence and recovery, the Message Filters controls, the Spaces Toolbar shortcut, and both all-Inboxes actions. Results are in `test-results/shared-native161-check.json` and its accompanying log.
+
+Production syntax and JSON checks, **131 Node checks**, and **8 Python runner checks** passed. The Node suite verified the production XPI's file inventory and source hashes. The rebuilt package version is **1.2.0**.
+
+In a second disposable offline profile, Thunderbird's Add-on Manager reported the earlier `160.*` package as incompatible, installed the rebuilt production XPI over it at the same version, and reported the replacement active after restart. Results are in `test-results/production-xpi161-check.json`. This check called the local-file installation API directly. The interactive installation prompt, connected IMAP, and Windows/Linux remain unverified for this release.
+
 ## Thunderbird 160 compatibility — November 15, 2026
 
 The manifest's maximum version is now `160.*`. On the installed Thunderbird 160.0 for macOS, the full native suite passed **172 checks** across a seed process and a separate restart of the same disposable offline profile. Both processes exited successfully without a timeout, using an updater-free temporary application copy. Coverage includes production Experiment loading, sender edits, native tag dialogs, shared-rule persistence and recovery, native Message Filters controls, the Spaces Toolbar shortcut and both all-Inboxes actions using synthetic accounts and messages. Evidence: `test-results/shared-native160-check.json` and `.log`.
